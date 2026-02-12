@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT V2.2 - Final Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@400;700&family=Pyidaungsu:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00d2ff; --secondary: #3a7bd5; --success: #00ff87; --danger: #ff0055; --dark: #0f172a; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { background: var(--dark); margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; }
+
+        .train-container { background: #ffd700; color: #000; height: 32px; display: flex; align-items: center; border-bottom: 2px solid #000; overflow: hidden; position: relative; z-index: 100; flex-shrink: 0; }
+        .train-text { position: absolute; white-space: nowrap; animation: trainRun 15s linear infinite; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+        @keyframes trainRun { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        #login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        .login-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(15px); width: 100%; max-width: 550px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 25px 50px rgba(0,0,0,0.5); overflow: hidden; }
+        .login-header { background: linear-gradient(90deg, var(--primary), var(--secondary)); padding: 25px; text-align: center; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; }
+        .login-split { display: flex; flex-wrap: wrap; padding: 20px; gap: 20px; }
+        .login-left { flex: 1.2; min-width: 250px; }
+        .login-right { flex: 0.8; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 20px; border: 1px dashed rgba(255,255,255,0.2); }
+        .profile-preview { width: 120px; height: 140px; border-radius: 12px; border: 2px solid var(--primary); object-fit: cover; background: #1e293b; margin-bottom: 15px; }
+        .u-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; margin: 8px 0 15px; outline: none; }
+        .upload-label { background: var(--secondary); color: white; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .btn-start { background: linear-gradient(90deg, #00ff87, #60efff); color: #000; border: none; padding: 20px; cursor: pointer; font-weight: 800; font-size: 18px; width: 100%; text-transform: uppercase; }
+
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #fff; color: #000; }
+        .ubt-header { display: flex; background: #1e293b; color: #fff; height: 48px; flex-shrink: 0; }
+        .h-box { flex: 1; border-right: 1px solid #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+        .glow-wrap { position: relative; flex: 1; display: flex; flex-direction: column; border-radius: 20px; padding: 3px; background: #f1f5f9; overflow: hidden; }
+        .q-pane { position: relative; z-index: 1; flex: 1; padding: 15px; overflow-y: auto; border-radius: 17px; background: white; }
+        .a-pane { position: relative; z-index: 1; flex: 1; padding: 10px; overflow-y: auto; background: #fff; border-radius: 17px; display: flex; flex-direction: column; gap: 8px; }
+
+        .ans-item { display: flex; align-items: center; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 15px; font-weight: 600; }
+        .ans-item.selected { background: #3a7bd5; border-color: #00d2ff; color: #fff; }
+        .ans-item.correct-highlight { background: #00ff87 !important; color: #000 !important; border-color: #00ff87 !important; }
+        .ans-item.wrong-highlight { background: #ff0055 !important; color: #fff !important; border-color: #ff0055 !important; }
+        .ans-num { width: 24px; height: 24px; border: 2px solid #475569; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; font-weight: bold; font-size: 12px; }
+
+        .ubt-footer { display: flex; height: 55px; background: #0f172a; flex-shrink: 0; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 13px; border-right: 1px solid #1e293b; }
+
+        #result-screen { position: fixed; inset: 0; background: #0f172a; z-index: 7000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .cert-card { background: #fff; padding: 25px; border-radius: 25px; width: 100%; max-width: 450px; text-align: center; color: #000; border-top: 10px solid var(--secondary); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .res-photo { width: 100px; height: 120px; border-radius: 10px; border: 3px solid var(--secondary); object-fit: cover; margin-bottom: 10px; }
+        .stamp { font-size: 40px; font-weight: 900; margin: 10px 0; font-family: 'Orbitron', sans-serif; letter-spacing: 5px; }
+        .pass { color: var(--success); } .fail { color: var(--danger); }
+        .review-btn { background: var(--secondary); color: #fff; border: none; padding: 15px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        .grammar-box { background: #f0f4f8; padding: 12px; border-radius: 8px; margin-top: 10px; line-height: 1.8; font-size: 15px; border-left: 4px solid var(--secondary); }
+        .underline { text-decoration: underline; font-weight: bold; color: #d32f2f; }
+        .q-img { max-width: 90%; max-height: 250px; border-radius: 10px; margin: 10px auto; display: block; border: 1px solid #ddd; }
+        @media (max-width: 768px) { .main-view { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">GXOKER SMART UBT PRO</div>
+            <div class="login-split">
+                <div class="login-left">
+                    <label style="font-size:11px; font-weight:bold; color:var(--primary);">FULL NAME</label>
+                    <input type="text" id="c-name" class="u-input" placeholder="Enter name">
+                    <label style="font-size:11px; font-weight:bold; color:var(--primary);">JOB SECTOR</label>
+                    <select id="c-job" class="u-input">
+                        <option>Manufacturing (제조업)</option>
+                        <option>Agriculture (농축산업)</option>
+                        <option>Construction (건설업)</option>
+                        <option>Fishery (어업)</option>
+                    </select>
+                </div>
+                <div class="login-right">
+                    <img id="img-prev" src="https://i.imgur.com/edHMTVH.jpeg" class="profile-preview">
+                    <label for="file-input" class="upload-label">UPLOAD PHOTO</label>
+                    <input type="file" id="file-input" accept="image/*" style="display:none;">
+                </div>
+            </div>
+            <button id="start-btn" class="btn-start">CONFIRM & START</button>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">NAME</div>
+            <div class="h-box" id="d-job">SECTOR</div>
+            <div class="h-box">REM: <span id="rem-count">20</span></div>
+            <div class="h-box" id="timer-val" style="color:var(--primary);">20:00</div>
+        </div>
+        <div class="train-container">
+            <div class="train-text">Gxoker စနစ်သစ် UBT ——— အောင်မှတ် (၈၅) မှတ် ——— Gxoker Smart System V2.2 Integrated</div>
+        </div>
+        <div class="main-view">
+            <div class="glow-wrap"><div class="q-pane" id="q-content"></div></div>
+            <div class="glow-wrap"><div class="a-pane" id="ans-list"></div></div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREVIOUS</div>
+            <div class="f-btn" onclick="openGrid()" style="color:var(--primary);">LIST</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--danger);">FINISH</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="cert-card">
+            <img id="r-photo" class="res-photo" src="">
+            <div style="font-size: 18px; font-weight: bold;" id="r-name">NAME</div>
+            <div id="pass-fail-tag" class="stamp">PASS</div>
+            <div style="font-size: 40px; font-weight: bold;" id="res-score">0</div>
+            <div id="r-stats" style="font-weight: bold; color: #64748b; margin-bottom: 10px;">Correct: 0/20</div>
+            <button class="review-btn" onclick="startReview()">REVIEW ANSWERS (အဖြေများစစ်ဆေးရန်)</button>
+            <button class="review-btn" style="background:#0f172a;" onclick="location.reload()">RE-TAKE TEST</button>
+        </div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "[1] 다음 그림을 보고 맞는 문장을 고르십시오.", img: "https://i.imgur.com/m88kHbr.jpeg", a: ["절단기로 철근을 자르고 있습니다.", "선반 기계로 금속을 깎고 있습니다.", "압축기로 폐기물을 누르고 있습니다.", "용접기로 철판을 붙이고 있습니다."], c: 1 },
+        { q: "[2] 다음 그림을 보고 맞는 문장을 고르십시오.", img: "https://i.imgur.com/Dodbt4l.jpeg", a: ["높은 곳에서 일할 때는 안전대를 착용해야 합니다.", "유해가스가 발생하는 곳에서는 방독마스크를 써야 합니다.", "소음이 심한 공사장에서는 귀마개를 꼭 하십시오.", "눈을 보호하기 위해 작업 시 보안경을 써야 합니다."], c: 0 },
+        { q: "[3] 다음 중 () 부분이 문법적으로 맞는 것을 고르십시오.", gBox: "① 배가 <span class='underline'>아파서</span> 병원에 가려고 합니다.<br>② 밥을 <span class='underline'>먹으면</span> 배가 고플 거예요.<br>③ 한국말을 <span class='underline'>배우고</span> 3개월이 됐습니다.<br>④ 영화를 <span class='underline'>보거나</span> 친구를 만났습니다.", a: ["1번", "2번", "3번", "4번"], c: 0 },
+        { q: "[4] 다음 중 () 부분이 문법적으로 맞는 것을 고르십시오.", gBox: "① 숙제를 <span class='underline'>하기가</span> 쉽지 않아요.<br>② 고향에 <span class='underline'>가니까</span> 선물을 샀어요.<br>③ 노래를 <span class='underline'>듣는데</span> 기분이 좋습니다.<br>④ 일할 때 장갑을 <span class='underline'>끼어야</span> 안 됩니다.", a: ["1번", "2번", "3번", "4번"], c: 0 },
+        { q: "[5] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>기계를 사용하기 전에는 전선에 이상이 없는지 확인하고, 작업이 끝난 후에는 반드시 _____을/를 차단해야 전기 사고를 막을 수 있습니다.", a: ["전원", "수압", "공기", "진동"], c: 0 },
+        { q: "[6] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>한국에서 일하는 동안 사업장 변경을 하려면 고용센터의 _____을/를 받아야 합니다. 함부로 회사를 옮기면 불법 체류가 될 수 있습니다.", a: ["고용", "허가", "신청", "거절"], c: 1 },
+        { q: "[7] 다음 단어의 비슷한 말은 무엇입니까?<br><br><b>자재를 운반하다</b>", a: ["고치다", "옮기다", "만들다", "치우다"], c: 1 },
+        { q: "[8] 다음 단어의 반대말은 무엇입니까?<br><br><b>수동으로 조작하다</b>", a: ["기계로", "자동으로", "함부로", "제대로"], c: 1 },
+        { q: "[9] 다음 표지판이 의미하는 것은 무엇입니까?", img: "https://i.imgur.com/waXtDHS.jpeg", a: ["보행 금지", "탑승 금지", "접근 금지", "사용 금지"], c: 0 },
+        { q: "[10] 다음 그래프는 근로자들이 가장 좋아하는 간식에 대한 조사입니다. 옳은 설명은 무엇입니까?", img: "https://i.imgur.com/2g1Ljhx.jpeg", a: ["커피를 마시는 사람이 가장 많습니다.", "과일을 좋아하는 사람이 전체의 삼분의 일보다 적습니다.", "빵을 좋아하는 사람이 가장 많습니다.", "과자와 커피를 좋아하는 사람을 합치면 절반이 넘습니다."], c: 2 },
+        { q: "[11] 다음 글의 내용과 같은 것을 고르십시오.<br><br>\"외국인 근로자가 한국에서 일을 하다가 임금을 받지 못한 경우, '임금체불 관련 진정'을 고용노동부에 제기할 수 있습니다. 또한, '보증보험'을 통해 못 받은 돈의 일부를 보상받을 수도 있습니다.\"", a: ["월급을 못 받으면 그냥 기다려야 합니다.", "고용노동부에 도움을 요청할 수 있습니다.", "보증보험은 사장님만 가입하는 보험입니다.", "임금을 못 받아도 보상받을 방법이 전혀 없습니다."], c: 1 },
+        { q: "[12] 이 안내문은 무엇에 대한 것입니까?", img: "https://i.imgur.com/NYvN1PD.jpeg", a: ["전기 안전", "화재 예방", "교통 안전", "낙하 주의"], c: 1 },
+        { q: "[13] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>요즘 공장에 일이 많아서 매일 밤 10시까지 야간 근로를 _____. 몸은 힘들지만 수당을 더 받을 수 있어서 괜찮습니다.", a: ["하게 됐습니다", "하기로 했습니다", "하고 싶습니다", "하는 것 같습니다"], c: 0 },
+        { q: "[14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.<br><br>기계를 작동할 때는 반드시 소매를 단정하게 여며야 합니다. 소매가 기계에 _____ 손을 다칠 수 있기 때문입니다.", a: ["말려 들어가면", "떨어지면", "부딪히면", "깨지면"], c: 0 },
+        { q: "[15] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.<br><br>한국의 회사에서는 '직급'이 중요합니다. 사장님, 부장님, 과장님, 대리님 등의 직급 뒤에 '님'을 붙여서 부르는 것이 예의입니다.", a: ["직장 내 호칭", "근로 시간", "한국의 축제", "급여 계산 방식"], c: 0 },
+        { q: "[16] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.<br><br>이것은 큰 구멍을 뚫거나 땅을 파낼 때 사용합니다. 건설 현장에서 기초 공사를 할 때 자주 볼 수 있는 중장비입니다.", a: ["굴착기", "기중기", "불도저", "지게차"], c: 0 },
+        { q: "[17] 다음 글을 읽고 내용과 같은 것을 고르십시오.<br><br>한국의 식당에서는 밥을 다 먹고 나서 계산대로 가서 돈을 내는 경우가 많습니다. 최근에는 테이블에서 직접 주문하고 결제까지 할 수 있는 '키오스크'가 설치된 곳도 늘고 있습니다.", a: ["모든 식당은 자리에서 계산합니다.", "계산대에 직접 가서 결제하는 곳이 많습니다.", "키오스크가 있는 식당은 줄어들고 있습니다.", "한국 식당에서는 밥을 먹기 전에 먼저 돈을 냅니다."], c: 1 },
+        { q: "[18] 다음 글을 읽고 내용과 같은 것을 고르십시오.<br><br>작업장에서 사용하는 용매나 가스 등의 화학물질은 건강에 해로울 수 있습니다. 따라서 반드시 MSDS(물질안전보건자료)를 확인하고 보호구를 착용한 뒤 작업해야 합니다.", a: ["화학물질은 건강에 아무런 영향을 주지 않습니다.", "작업 전에는 MSDS를 확인할 필요가 없습니다.", "화학물질을 다룰 때는 보호구를 꼭 써야 합니다.", "모든 물질은 냄새만으로 위험을 알 수 있습니다."], c: 2 },
+        { q: "[19] 다음 설명에 알맞은 어휘를 고르십시오.<br><br>입국 후 외국인 등록을 한 근로자가 자신의 인적 사항을 증명하기 위해 항상 가지고 다녀야 하는 신분증입니다.", a: ["여권", "외국인등록증", "건강보험증", "사원증"], c: 1 },
+        { q: "[20] 다음 설명에 알맞은 어휘를 고르십시오.<br><br>근로자가 하루에 정해진 시간(8시간)을 초과하여 일을 했을 때 받는 추가 임금입니다.", a: ["연장 근로 수당", "야간 근로 수당", "휴일 근로 수당", "최저 임금"], c: 0 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId, userPhoto = "https://i.imgur.com/edHMTVH.jpeg", isReview = false;
+
+    document.getElementById('file-input').onchange = function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (event) => { userPhoto = event.target.result; document.getElementById('img-prev').src = userPhoto; };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    };
+
+    document.getElementById('start-btn').onclick = () => {
+        const nameInput = document.getElementById('c-name').value;
+        if(!nameInput) return alert("Please enter your name!");
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = nameInput.toUpperCase();
+        document.getElementById('d-job').innerText = document.getElementById('c-job').value;
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    };
+
+    function render() {
+        const qData = questions[idx];
+        document.getElementById('q-content').innerHTML = `
+            <div style="font-size:16px; color:var(--secondary); font-weight:bold;">[Question ${idx + 1}]</div>
+            <div style="font-size:15px; margin: 10px 0; line-height:1.6; color:#000;">${qData.q}</div>
+            ${qData.img ? `<img src="${qData.img}" class="q-img">` : ''}
+            ${qData.gBox ? `<div class="grammar-box">${qData.gBox}</div>` : ''}`;
+        
+        document.getElementById('ans-list').innerHTML = qData.a.map((opt, i) => {
+            let cls = "";
+            if(userAns[idx] === i) cls = "selected";
+            if(isReview) {
+                if(i === qData.c) cls += " correct-highlight";
+                else if(userAns[idx] === i && i !== qData.c) cls += " wrong-highlight";
+            }
+            return `<div class="ans-item ${cls}" onclick="${isReview ? '' : `pick(${i})`}">
+                <div class="ans-num">${i+1}</div><div class="ans-text">${opt}</div>
+            </div>`;
+        }).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    window.pick = (i) => { userAns[idx] = i; render(); };
+    window.step = (d) => { if(idx+d >= 0 && idx+d < questions.length) { idx += d; render(); } };
+
+    function finish() {
+        clearInterval(timerId);
+        let correct = userAns.filter((ans, i) => ans === questions[i].c).length;
+        let score = correct * 5;
+        document.getElementById('r-name').innerText = document.getElementById('c-name').value.toUpperCase();
+        document.getElementById('r-photo').src = userPhoto;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('r-stats').innerText = `Total Correct: ${correct} / 20`;
+        const tag = document.getElementById('pass-fail-tag');
+        if(score >= 85) { tag.innerText = "PASS"; tag.className = "stamp pass"; }
+        else { tag.innerText = "FAIL"; tag.className = "stamp fail"; }
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    }
+
+    function startReview() {
+        isReview = true; idx = 0;
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('sub-btn').innerText = "EXIT REVIEW";
+        document.getElementById('sub-btn').onclick = () => location.reload();
+        render();
+    }
+
+    window.openGrid = () => {
+        let gridHtml = userAns.map((ans, i) => {
+            let bg = "background:#fff; color:#000;";
+            if(isReview) bg = ans === questions[i].c ? "background:#00ff87;" : "background:#ff0055; color:#fff;";
+            else if(ans !== null) bg = "background:#3a7bd5; color:#fff;";
+            return `<div onclick="idx=${i};render();closeGrid();" style="padding:10px; border:1px solid #ddd; border-radius:8px; text-align:center; ${bg} font-weight:bold; cursor:pointer;">${i+1}</div>`;
+        }).join('');
+        const popup = document.createElement('div'); popup.id = "grid-popup";
+        popup.style = "position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:8000; display:flex; align-items:center; justify-content:center; padding:20px;";
+        popup.innerHTML = `<div style="background:#fff; padding:20px; border-radius:20px; width:100%; max-width:350px;">
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-bottom:20px;">${gridHtml}</div>
+            <button onclick="closeGrid()" style="width:100%; padding:15px; border-radius:10px; border:none; background:var(--dark); color:#fff; font-weight:bold;">CLOSE</button>
+        </div>`;
+        document.body.appendChild(popup);
+    };
+    window.closeGrid = () => document.getElementById('grid-popup').remove();
+    document.getElementById('sub-btn').onclick = () => { if(confirm("End test and see results?")) finish(); };
+</script>
+</body>
+</html>
+
